@@ -16,6 +16,9 @@ public record ReservationDto(
         Long hallId,
 
         @NotBlank
+        String hallName,
+
+        @NotBlank
         @Size(min = 1, max = 200)
         String staffFullName,
 
