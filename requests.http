@@ -1,0 +1,73 @@
+### Utworzenie sali (201)
+POST http://localhost:8080/api/halls
+Content-Type: application/json
+
+{
+  "hallName": "test hall {{$timestamp}}"
+}
+
+> {%
+    client.global.set("hallId", response.body.id);
+    client.global.set("hallName", response.body.hallName);
+%}
+
+### Utworzenie rezerwacji (201)
+POST http://localhost:8080/api/reservations
+Content-Type: application/json
+
+{
+  "staffFullName": "test",
+  "hallId": {{hallId}},
+  "beginDateTime": "2027-01-15T10:00:00",
+  "endDateTime": "2027-01-15T11:00:00"
+}
+
+> {% client.global.set("id", response.body.id); %}
+
+### Konflikt terminu (409)
+POST http://localhost:8080/api/reservations
+Content-Type: application/json
+
+{
+  "staffFullName": "test-2",
+  "hallId": {{hallId}},
+  "beginDateTime": "2027-01-15T10:30:00",
+  "endDateTime": "2027-01-15T11:30:00"
+}
+
+### Błędne dane (400)
+POST http://localhost:8080/api/reservations
+Content-Type: application/json
+
+{
+  "staffFullName": "",
+  "hallId": {{hallId}},
+  "beginDateTime": "2027-01-15T14:00:00",
+  "endDateTime": "2027-01-15T13:00:00"
+}
+
+### Pobranie po ID (200)
+GET http://localhost:8080/api/reservations/{{id}}
+
+### Nieistniejące ID (404)
+GET http://localhost:8080/api/reservations/999999
+
+### Lista (200)
+GET http://localhost:8080/api/reservations
+
+### Lista z filtrem (200)
+GET http://localhost:8080/api/reservations?hallName={{hallName}}
+
+### Anulowanie (200)
+PATCH http://localhost:8080/api/reservations/{{id}}/cancel
+
+### Ponowna rezerwacja po anulowaniu (201)
+POST http://localhost:8080/api/reservations
+Content-Type: application/json
+
+{
+  "staffFullName": "test-3",
+  "hallId": {{hallId}},
+  "beginDateTime": "2027-01-15T10:00:00",
+  "endDateTime": "2027-01-15T11:00:00"
+}
